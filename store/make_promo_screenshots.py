@@ -70,7 +70,7 @@ IOS_JOBS = [
     ("ios_raw/ios_02_card.png", "promo_02_card.png",
      ["ワンタップで", "カードを自動生成"]),
     ("ios_raw/ios_03_draw.png", "promo_03_draw.png",
-     ["司会者モードで", "抽選もおまかせ"]),
+     ["作ったリストで", "そのまま抽選"]),
 ]
 
 

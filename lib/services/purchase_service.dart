@@ -6,8 +6,9 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 ///
 /// ▶ [_androidApiKey] は RevenueCat ダッシュボードの Android Public API Key に差し替える。
 /// ▶ [_iosApiKey]     は Apple Developer 登録後に iOS Public API Key に差し替える。
-/// ▶ Google Play Console / App Store Connect で [kMonthlyProductId] を登録し、
-///   RevenueCat で [kEntitlementId] と紐付けること。
+/// ▶ Google Play Console / App Store Connect で [kLifetimeProductId] を登録し、
+///   RevenueCat で [kEntitlementId] と紐付け、現在の Offering の
+///   Lifetime パッケージに設定すること。
 class PurchaseService {
   PurchaseService._();
 
@@ -24,8 +25,8 @@ class PurchaseService {
   /// RevenueCat のエンタイトルメント ID
   static const kEntitlementId = 'custom_bingo_host_mode';
 
-  /// Google Play / App Store Connect に登録するサブスク Product ID（月額）
-  static const kMonthlyProductId = 'custom_bingo_pro_monthly';
+  /// Google Play / App Store Connect に登録する買い切り（非消耗型）の Product ID
+  static const kLifetimeProductId = 'custom_bingo_pro_lifetime';
 
   // ─────────────────────────────────────────────────────────
 

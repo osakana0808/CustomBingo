@@ -249,7 +249,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get drawSkip => 'タップでスキップ';
 
   @override
-  String get drawSkinLabel => 'ガラガラのスキン';
+  String get drawSkinLabel => '抽選の演出';
+
+  @override
+  String get drawSkinSimple => 'シンプル';
+
+  @override
+  String get drawSkinPreviewHint => '鍵つきの演出は、タップすると試し見できます';
 
   @override
   String get drawSkinWooden => '木製';
@@ -329,29 +335,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get presetMahjongDesc => '麻雀の役一覧';
 
   @override
-  String get paywallTitle => '司会者モード';
+  String get paywallTitle => 'プレミアム版';
 
   @override
-  String get paywallHeadline => '司会者モードを\nアンロック';
+  String get paywallHeadline => 'プレミアム版を\nアンロック';
 
   @override
-  String get paywallSubheadline => 'ガラガラ抽選・履歴管理・全リスト対応。\nビンゴ司会をもっと楽しく、盛り上げよう。';
+  String get paywallSubheadline => '抽選をもっと楽しく、もっと快適に。\n一度の購入でずっと使えます。';
 
   @override
-  String get paywallFeature1 => 'ガラガラ演出で抽選を盛り上げる';
+  String get paywallFeature1 => '2種類の抽選アニメーション';
 
   @override
-  String get paywallFeature2 => '抽選履歴をいつでも確認';
+  String get paywallFeature2 => '抽選の進行状況を保存して再開';
 
   @override
-  String get paywallFeature3 => '全リスト・プリセットに対応';
-
-  @override
-  String get paywallFeature4 => 'アニメーションのスキップ機能';
+  String get paywallFeature3 => '広告を非表示';
 
   @override
   String paywallBuyButton(String price) {
-    return '$price で購入';
+    return '$price で購入（買い切り）';
   }
 
   @override
@@ -361,27 +364,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallRestore => '購入を復元';
 
   @override
-  String paywallPricePerMonth(String price) {
-    return '$price/月';
-  }
-
-  @override
-  String paywallPricePerYear(String price) {
-    return '$price/年';
-  }
-
-  @override
-  String paywallSubscriptionInfo(String price) {
-    return 'Custom Bingo PRO（司会者モード）\n$price・自動更新サブスクリプション';
-  }
-
-  @override
   String get paywallLegalAndroid =>
-      '購入は Google Play アカウントに請求されます。\nサブスクリプションは次の更新日の 24 時間前にキャンセルしない限り自動更新されます。';
+      '一回限りの購入です。月々の支払いはありません。\n代金は Google Play アカウントに請求されます。';
 
   @override
-  String get paywallLegal =>
-      '購入は Apple ID に請求されます。\nサブスクリプションは次の更新日の 24 時間前にキャンセルしない限り自動更新されます。';
+  String get paywallLegal => '一回限りの購入です。月々の支払いはありません。\n代金は Apple ID に請求されます。';
 
   @override
   String get paywallPurchaseSuccess => '購入が完了しました！';
@@ -396,15 +383,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String paywallPurchaseError(String error) {
     return '購入エラー: $error';
   }
-
-  @override
-  String get drawLocked => '司会者モードは有料機能です';
-
-  @override
-  String get drawLockedSub => 'ガラガラ演出付きの抽選機能をアンロックしましょう';
-
-  @override
-  String get drawUnlock => 'アンロックする';
 
   @override
   String get drawStopConfirmTitle => '抽選を終了しますか？';

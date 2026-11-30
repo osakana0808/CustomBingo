@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../app.dart';
@@ -83,9 +84,8 @@ class PaywallScreen extends ConsumerWidget {
               // ── 機能一覧 ─────────────────────────────────
               _FeatureCard(features: [
                 (Icons.casino, l10n.paywallFeature1),
-                (Icons.history, l10n.paywallFeature2),
-                (Icons.format_list_bulleted, l10n.paywallFeature3),
-                (Icons.skip_next, l10n.paywallFeature4),
+                (Icons.bookmark_outline, l10n.paywallFeature2),
+                (Icons.block, l10n.paywallFeature3),
               ]),
               const SizedBox(height: 32),
 
@@ -98,10 +98,11 @@ class PaywallScreen extends ConsumerWidget {
                   onTap: null,
                 ),
                 data: (offering) {
-                  // Non-consumable (lifetime) or monthly を探す
-                  final package = _pickPackage(offering);
+                  // 買い切り（非消耗型）のパッケージだけを販売する。
+                  // 他の種類は画面の「買い切り」表示と食い違うため使わない。
+                  final package = offering?.lifetime;
                   return _PriceButton(
-                    priceString: _priceWithPeriod(package, l10n),
+                    priceString: package?.storeProduct.priceString,
                     loading: isLoading,
                     onTap: package == null || isLoading
                         ? null
@@ -121,26 +122,6 @@ class PaywallScreen extends ConsumerWidget {
               ),
 
               const SizedBox(height: 8),
-              // ── サブスクリプションの名称・期間・価格 ──────
-              offeringAsync.maybeWhen(
-                data: (offering) {
-                  final price = _priceWithPeriod(_pickPackage(offering), l10n);
-                  if (price == null) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      l10n.paywallSubscriptionInfo(price),
-                      style: const TextStyle(
-                        color: WaColors.cream,
-                        fontSize: 12,
-                        height: 1.5,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                },
-                orElse: () => const SizedBox.shrink(),
-              ),
               Text(
                 Platform.isIOS ? l10n.paywallLegal : l10n.paywallLegalAndroid,
                 style:
@@ -172,32 +153,6 @@ class PaywallScreen extends ConsumerWidget {
     );
   }
 
-  /// 「¥200/月」のように期間つきの価格文字列を作る。
-  /// Apple はペイウォールに「名称・期間・価格」の明示を求めている（3.1.2）。
-  String? _priceWithPeriod(Package? package, AppLocalizations l10n) {
-    if (package == null) return null;
-    final price = package.storeProduct.priceString;
-    switch (package.packageType) {
-      case PackageType.monthly:
-        return l10n.paywallPricePerMonth(price);
-      case PackageType.annual:
-        return l10n.paywallPricePerYear(price);
-      default:
-        return price;
-    }
-  }
-
-  /// Offering から適切なパッケージを選ぶ（monthly > annual > lifetime の順）
-  Package? _pickPackage(Offering? offering) {
-    if (offering == null) return null;
-    return offering.monthly ??
-        offering.annual ??
-        offering.lifetime ??
-        (offering.availablePackages.isNotEmpty
-            ? offering.availablePackages.first
-            : null);
-  }
-
   Future<void> _purchase(
     BuildContext context,
     WidgetRef ref,
@@ -212,11 +167,13 @@ class PaywallScreen extends ConsumerWidget {
           SnackBar(content: Text(l10n.paywallPurchaseSuccess)),
         );
       }
-    } on PurchasesErrorCode catch (e) {
-      if (e == PurchasesErrorCode.purchaseCancelledError) return;
+    } on PlatformException catch (e) {
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      // ユーザーが自分で閉じた場合はエラー表示しない
+      if (code == PurchasesErrorCode.purchaseCancelledError) return;
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.paywallPurchaseError(e.name))),
+          SnackBar(content: Text(l10n.paywallPurchaseError(code.name))),
         );
       }
     } catch (e) {

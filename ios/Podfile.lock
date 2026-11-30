@@ -12,12 +12,12 @@ PODS:
   - path_provider_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
-  - purchases_flutter (10.2.2):
+  - purchases_flutter (10.19.3):
     - Flutter
-    - PurchasesHybridCommon (= 18.10.0)
-  - PurchasesHybridCommon (18.10.0):
-    - RevenueCat (= 5.76.0)
-  - RevenueCat (5.76.0)
+    - PurchasesHybridCommon (= 19.17.3)
+  - PurchasesHybridCommon (19.17.3):
+    - RevenueCat (= 5.99.0)
+  - RevenueCat (5.99.0)
   - share_plus (0.0.1):
     - Flutter
   - shared_preferences_foundation (0.0.1):
@@ -74,21 +74,21 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
 
 SPEC CHECKSUMS:
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   Google-Mobile-Ads-SDK: 14f57f2dc33532a24db288897e26494640810407
   google_mobile_ads: 16ad301354fa6a7ea55770c6254bd4339bf8558b
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   path_provider_foundation: bb55f6dbba17d0dccd6737fe6f7f34fbd0376880
-  purchases_flutter: dea68d45394f0ea152a781b86b6e86283a11b571
-  PurchasesHybridCommon: 3e650c7f56ebcd63b37a708685fbf98515305d14
-  RevenueCat: 792388288b4207a5056550fbf8f673090f1fbe22
+  purchases_flutter: dba456f0bfa0370ffdb25fb884be827f3b446c1f
+  PurchasesHybridCommon: 3067daa90eac6550dc3aeb8fe8617aa51d70dcfc
+  RevenueCat: 8e91d216b71708bb2c97be0aa86f47bfdb450655
   share_plus: 50da8cb520a8f0f65671c6c6a99b3617ed10a58a
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
   sqflite_darwin: 20b2a3a3b70e43edae938624ce550a3cbf66a3d0
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
 
-PODFILE CHECKSUM: 251cb053df7158f337c0712f2ab29f4e0fa474ce
+PODFILE CHECKSUM: 53a6aebc29ccee84c41f92f409fc20cd4ca011f1
 
 COCOAPODS: 1.16.2

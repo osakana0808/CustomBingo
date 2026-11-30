@@ -97,7 +97,9 @@
   "drawAllDone": "All drawn",
   "drawNext": "Draw next ({remaining} left)",
   "drawSkip": "Tap to skip",
-  "drawSkinLabel": "Drum Skin",
+  "drawSkinLabel": "Draw style",
+  "drawSkinSimple": "Simple",
+  "drawSkinPreviewHint": "Tap a locked style to preview it",
   "drawSkinWooden": "Wooden",
   "drawSkinCasino": "Casino",
 
@@ -138,24 +140,20 @@
   "presetMahjongName": "Mahjong Hands",
   "presetMahjongDesc": "List of mahjong winning hands",
 
-  "paywallTitle": "Host Mode",
-  "paywallHeadline": "Unlock\nHost Mode",
-  "paywallSubheadline": "Tombola draw, history & all lists.\nMake your bingo event unforgettable.",
-  "paywallFeature1": "Tombola drum animation for every draw",
-  "paywallFeature2": "View full draw history anytime",
-  "paywallFeature3": "Works with all lists & presets",
-  "paywallFeature4": "Skip animation with a tap",
-  "paywallBuyButton": "Buy for {price}",
+  "paywallTitle": "Premium",
+  "paywallHeadline": "Unlock\nPremium",
+  "paywallSubheadline": "Make your draws more fun and convenient.\nPay once, keep it forever.",
+  "paywallFeature1": "2 extra draw animations",
+  "paywallFeature2": "Save a draw and resume it later",
+  "paywallFeature3": "No ads",
+  "paywallBuyButton": "Buy for {price} (one-time)",
   "@paywallBuyButton": {
     "placeholders": { "price": { "type": "String" } }
   },
   "paywallBuyButtonNoPrice": "Buy Now",
   "paywallRestore": "Restore Purchases",
-  "paywallPricePerMonth": "{price}/month",
-  "paywallPricePerYear": "{price}/year",
-  "paywallSubscriptionInfo": "Custom Bingo PRO (Host Mode)\n{price} · auto-renewing subscription",
-  "paywallLegalAndroid": "Payment will be charged to your Google Play account.\nSubscriptions auto-renew unless cancelled at least 24 hours before the end of the current period.",
-  "paywallLegal": "Payment will be charged to your Apple ID.\nSubscriptions auto-renew unless cancelled at least 24 hours before the end of the current period.",
+  "paywallLegalAndroid": "One-time purchase. No recurring charges.\nPayment is charged to your Google Play account.",
+  "paywallLegal": "One-time purchase. No recurring charges.\nPayment is charged to your Apple ID.",
   "paywallPurchaseSuccess": "Purchase complete!",
   "paywallRestoreSuccess": "Purchase restored!",
   "paywallRestoreNotFound": "No purchases found to restore",
@@ -163,10 +161,6 @@
   "@paywallPurchaseError": {
     "placeholders": { "error": { "type": "String" } }
   },
-
-  "drawLocked": "Host Mode is a premium feature",
-  "drawLockedSub": "Unlock the tombola draw with animation",
-  "drawUnlock": "Unlock",
 
   "drawStopConfirmTitle": "End this draw session?",
   "drawStopConfirmMessage": "Ending the session will erase the entire draw history.",

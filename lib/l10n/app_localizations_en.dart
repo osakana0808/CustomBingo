@@ -251,7 +251,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawSkip => 'Tap to skip';
 
   @override
-  String get drawSkinLabel => 'Drum Skin';
+  String get drawSkinLabel => 'Draw style';
+
+  @override
+  String get drawSkinSimple => 'Simple';
+
+  @override
+  String get drawSkinPreviewHint => 'Tap a locked style to preview it';
 
   @override
   String get drawSkinWooden => 'Wooden';
@@ -331,30 +337,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetMahjongDesc => 'List of mahjong winning hands';
 
   @override
-  String get paywallTitle => 'Host Mode';
+  String get paywallTitle => 'Premium';
 
   @override
-  String get paywallHeadline => 'Unlock\nHost Mode';
+  String get paywallHeadline => 'Unlock\nPremium';
 
   @override
   String get paywallSubheadline =>
-      'Tombola draw, history & all lists.\nMake your bingo event unforgettable.';
+      'Make your draws more fun and convenient.\nPay once, keep it forever.';
 
   @override
-  String get paywallFeature1 => 'Tombola drum animation for every draw';
+  String get paywallFeature1 => '2 extra draw animations';
 
   @override
-  String get paywallFeature2 => 'View full draw history anytime';
+  String get paywallFeature2 => 'Save a draw and resume it later';
 
   @override
-  String get paywallFeature3 => 'Works with all lists & presets';
-
-  @override
-  String get paywallFeature4 => 'Skip animation with a tap';
+  String get paywallFeature3 => 'No ads';
 
   @override
   String paywallBuyButton(String price) {
-    return 'Buy for $price';
+    return 'Buy for $price (one-time)';
   }
 
   @override
@@ -364,27 +367,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallRestore => 'Restore Purchases';
 
   @override
-  String paywallPricePerMonth(String price) {
-    return '$price/month';
-  }
-
-  @override
-  String paywallPricePerYear(String price) {
-    return '$price/year';
-  }
-
-  @override
-  String paywallSubscriptionInfo(String price) {
-    return 'Custom Bingo PRO (Host Mode)\n$price · auto-renewing subscription';
-  }
-
-  @override
   String get paywallLegalAndroid =>
-      'Payment will be charged to your Google Play account.\nSubscriptions auto-renew unless cancelled at least 24 hours before the end of the current period.';
+      'One-time purchase. No recurring charges.\nPayment is charged to your Google Play account.';
 
   @override
   String get paywallLegal =>
-      'Payment will be charged to your Apple ID.\nSubscriptions auto-renew unless cancelled at least 24 hours before the end of the current period.';
+      'One-time purchase. No recurring charges.\nPayment is charged to your Apple ID.';
 
   @override
   String get paywallPurchaseSuccess => 'Purchase complete!';
@@ -399,15 +387,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String paywallPurchaseError(String error) {
     return 'Purchase error: $error';
   }
-
-  @override
-  String get drawLocked => 'Host Mode is a premium feature';
-
-  @override
-  String get drawLockedSub => 'Unlock the tombola draw with animation';
-
-  @override
-  String get drawUnlock => 'Unlock';
 
   @override
   String get drawStopConfirmTitle => 'End this draw session?';

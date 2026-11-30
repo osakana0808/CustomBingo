@@ -533,8 +533,20 @@ abstract class AppLocalizations {
   /// No description provided for @drawSkinLabel.
   ///
   /// In ja, this message translates to:
-  /// **'ガラガラのスキン'**
+  /// **'抽選の演出'**
   String get drawSkinLabel;
+
+  /// No description provided for @drawSkinSimple.
+  ///
+  /// In ja, this message translates to:
+  /// **'シンプル'**
+  String get drawSkinSimple;
+
+  /// No description provided for @drawSkinPreviewHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵つきの演出は、タップすると試し見できます'**
+  String get drawSkinPreviewHint;
 
   /// No description provided for @drawSkinWooden.
   ///
@@ -677,49 +689,43 @@ abstract class AppLocalizations {
   /// No description provided for @paywallTitle.
   ///
   /// In ja, this message translates to:
-  /// **'司会者モード'**
+  /// **'プレミアム版'**
   String get paywallTitle;
 
   /// No description provided for @paywallHeadline.
   ///
   /// In ja, this message translates to:
-  /// **'司会者モードを\nアンロック'**
+  /// **'プレミアム版を\nアンロック'**
   String get paywallHeadline;
 
   /// No description provided for @paywallSubheadline.
   ///
   /// In ja, this message translates to:
-  /// **'ガラガラ抽選・履歴管理・全リスト対応。\nビンゴ司会をもっと楽しく、盛り上げよう。'**
+  /// **'抽選をもっと楽しく、もっと快適に。\n一度の購入でずっと使えます。'**
   String get paywallSubheadline;
 
   /// No description provided for @paywallFeature1.
   ///
   /// In ja, this message translates to:
-  /// **'ガラガラ演出で抽選を盛り上げる'**
+  /// **'2種類の抽選アニメーション'**
   String get paywallFeature1;
 
   /// No description provided for @paywallFeature2.
   ///
   /// In ja, this message translates to:
-  /// **'抽選履歴をいつでも確認'**
+  /// **'抽選の進行状況を保存して再開'**
   String get paywallFeature2;
 
   /// No description provided for @paywallFeature3.
   ///
   /// In ja, this message translates to:
-  /// **'全リスト・プリセットに対応'**
+  /// **'広告を非表示'**
   String get paywallFeature3;
-
-  /// No description provided for @paywallFeature4.
-  ///
-  /// In ja, this message translates to:
-  /// **'アニメーションのスキップ機能'**
-  String get paywallFeature4;
 
   /// No description provided for @paywallBuyButton.
   ///
   /// In ja, this message translates to:
-  /// **'{price} で購入'**
+  /// **'{price} で購入（買い切り）'**
   String paywallBuyButton(String price);
 
   /// No description provided for @paywallBuyButtonNoPrice.
@@ -734,34 +740,16 @@ abstract class AppLocalizations {
   /// **'購入を復元'**
   String get paywallRestore;
 
-  /// No description provided for @paywallPricePerMonth.
-  ///
-  /// In ja, this message translates to:
-  /// **'{price}/月'**
-  String paywallPricePerMonth(String price);
-
-  /// No description provided for @paywallPricePerYear.
-  ///
-  /// In ja, this message translates to:
-  /// **'{price}/年'**
-  String paywallPricePerYear(String price);
-
-  /// No description provided for @paywallSubscriptionInfo.
-  ///
-  /// In ja, this message translates to:
-  /// **'Custom Bingo PRO（司会者モード）\n{price}・自動更新サブスクリプション'**
-  String paywallSubscriptionInfo(String price);
-
   /// No description provided for @paywallLegalAndroid.
   ///
   /// In ja, this message translates to:
-  /// **'購入は Google Play アカウントに請求されます。\nサブスクリプションは次の更新日の 24 時間前にキャンセルしない限り自動更新されます。'**
+  /// **'一回限りの購入です。月々の支払いはありません。\n代金は Google Play アカウントに請求されます。'**
   String get paywallLegalAndroid;
 
   /// No description provided for @paywallLegal.
   ///
   /// In ja, this message translates to:
-  /// **'購入は Apple ID に請求されます。\nサブスクリプションは次の更新日の 24 時間前にキャンセルしない限り自動更新されます。'**
+  /// **'一回限りの購入です。月々の支払いはありません。\n代金は Apple ID に請求されます。'**
   String get paywallLegal;
 
   /// No description provided for @paywallPurchaseSuccess.
@@ -787,24 +775,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'購入エラー: {error}'**
   String paywallPurchaseError(String error);
-
-  /// No description provided for @drawLocked.
-  ///
-  /// In ja, this message translates to:
-  /// **'司会者モードは有料機能です'**
-  String get drawLocked;
-
-  /// No description provided for @drawLockedSub.
-  ///
-  /// In ja, this message translates to:
-  /// **'ガラガラ演出付きの抽選機能をアンロックしましょう'**
-  String get drawLockedSub;
-
-  /// No description provided for @drawUnlock.
-  ///
-  /// In ja, this message translates to:
-  /// **'アンロックする'**
-  String get drawUnlock;
 
   /// No description provided for @drawStopConfirmTitle.
   ///

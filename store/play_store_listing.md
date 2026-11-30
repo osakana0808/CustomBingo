@@ -32,7 +32,7 @@ Play Console「ストアに表示 > メインのストア掲載情報」に貼�
 ・リストからビンゴカードを自動生成（3×3／4×4／5×5／6×6、フリーマスのON/OFF対応）
 ・カードはタップでマーク。リーチ・ビンゴは自動で判定
 ・作ったリストはテキストでかんたん共有。コピペで配れるので、参加者への配布もスムーズ
-・司会者モード：ガラガラ抽選機のアニメーションでお題を抽選。抽選履歴もその場で確認
+・作ったリストからお題を抽選。抽選履歴もその場で確認（無料）
 ・オフライン完結。通信不要・アカウント登録不要で、どこでもすぐ遊べる
 ・日本語／英語対応
 
@@ -54,7 +54,7 @@ Play Console「ストアに表示 > メインのストア掲載情報」に貼�
 
 【料金】
 ・リスト作成・共有・カード生成などの基本機能は無料でお使いいただけます（広告が表示されます）
-・司会者モード（抽選機能）は月額サブスクリプションでご利用いただけます。購読中は広告も非表示になります
+・プレミアム版（買い切り）で、木製・カジノ風のガラガラ演出、抽選の中断保存と再開、広告の非表示が使えます
 
 【プライバシー】
 アカウント登録は不要です。作成したリストやカードは端末内にのみ保存されます。
@@ -93,7 +93,7 @@ FEATURES
 • Auto-generate bingo cards from your list (3×3 / 4×4 / 5×5 / 6×6, with optional free space)
 • Tap to mark cells — the app detects "reach" and BINGO automatically
 • Share lists as plain text. Just copy and paste to hand them out to players
-• Host mode: draw items with a fun lottery-machine animation and keep track of the draw history
+• Draw random items from your list and keep track of the draw history (free)
 • Works completely offline. No internet connection, no account required
 • Available in English and Japanese
 
@@ -114,7 +114,7 @@ HOW TO PLAY
 
 PRICING
 • Core features (lists, sharing, cards) are free to use, supported by ads
-• Host mode (drawing) is available with a monthly subscription, which also removes all ads
+• Premium (one-time purchase) adds wooden and casino-style drum animations, save and resume a draw, and removes ads
 
 PRIVACY
 No account needed. Your lists and cards are stored only on your device.

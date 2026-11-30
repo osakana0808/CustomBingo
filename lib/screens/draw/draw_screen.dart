@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,21 +31,18 @@ class DrawScreen extends ConsumerStatefulWidget {
 class _DrawScreenState extends ConsumerState<DrawScreen> {
   BingoList? _selectedList;
   bool _drawing = false;
+  bool _previewing = false;
+  // シンプル演出で文字を切り替えている最中か／スキップ要求
+  bool _spinning = false;
+  bool _skipSpin = false;
   // アニメーション終了後にのみ更新し、結果を事前に見せない
   String? _displayedResult;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final entitlementAsync = ref.watch(entitlementProvider);
-
-    if (entitlementAsync.isLoading && !entitlementAsync.hasValue) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    if (entitlementAsync.valueOrNull != true) {
-      return _buildLockedScreen(context, l10n);
-    }
-
+    // 抽選と履歴は無料。保存・再開と有料スキンだけが購入対象
+    final entitled = ref.watch(entitlementProvider).valueOrNull == true;
     final listsAsync = ref.watch(bingoListsProvider);
     final session = ref.watch(drawProvider);
 
@@ -54,9 +52,13 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
         actions: [
           if (session != null)
             IconButton(
-              icon: const Icon(Icons.bookmark_add_outlined),
+              icon: _withLock(
+                const Icon(Icons.bookmark_add_outlined),
+                !entitled,
+              ),
               tooltip: l10n.drawSave,
-              onPressed: () => _saveSession(session, l10n),
+              onPressed: () =>
+                  entitled ? _saveSession(session, l10n) : _openPaywall(),
             ),
           if (session != null)
             IconButton(
@@ -75,8 +77,47 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
             ),
         ],
       ),
-      body: _buildBody(listsAsync, session, l10n),
+      body: _buildBody(listsAsync, session, entitled, l10n),
     );
+  }
+
+  /// 未購入の機能には右下に小さな鍵を重ねる
+  Widget _withLock(Widget child, bool locked) {
+    if (!locked) return child;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        const Positioned(
+          right: -4,
+          bottom: -4,
+          child: Icon(Icons.lock, size: 14, color: WaColors.gold),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openPaywall() async {
+    // 購入結果は entitlementProvider に反映されるので、戻り値は使わない
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const PaywallScreen(),
+      ),
+    );
+  }
+
+  /// 鍵つきスキン: 見本の演出を1回再生してから購入画面へ進む
+  Future<void> _previewSkin(LotterySkin skin) async {
+    if (_previewing) return;
+    _previewing = true;
+    final words =
+        _selectedList?.items.map((i) => i.word).toList() ?? const <String>[];
+    final sample = words.isEmpty ? '7' : words[Random().nextInt(words.length)];
+    await _showLotteryAnimation(sample, skin: skin);
+    if (mounted) await _openPaywall();
+    _previewing = false;
   }
 
   // 終了すると抽選履歴が失われ復帰できないため、終了前に確認する。
@@ -136,7 +177,10 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
               id: s.id,
               name: s.name,
               subtitle: l10n.drawResumeSubtitle(
-                  s.listName, s.drawnItems.length, s.remaining.length),
+                s.listName,
+                s.drawnItems.length,
+                s.remaining.length,
+              ),
             ),
         ],
       );
@@ -178,14 +222,18 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
     const uuid = Uuid();
     await _persistSession(session, uuid.v4(), name, listName);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.drawSaveSuccess(name))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.drawSaveSuccess(name))));
     }
   }
 
   Future<void> _persistSession(
-      DrawSession session, String id, String name, String listName) async {
+    DrawSession session,
+    String id,
+    String name,
+    String listName,
+  ) async {
     final saved = SavedDrawSession(
       id: id,
       name: name,
@@ -196,18 +244,23 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
       updatedAt: DateTime.now(),
     );
     await ref.read(savedSessionsProvider.notifier).save(saved);
-    ref.read(lastSavedSessionSignatureProvider.notifier).state =
-        drawSignature(session);
+    ref.read(lastSavedSessionSignatureProvider.notifier).state = drawSignature(
+      session,
+    );
   }
 
   void _resume(SavedDrawSession saved) {
     final session = saved.toDrawSession();
-    setState(() => _displayedResult =
-        saved.drawnItems.isEmpty ? null : saved.drawnItems.last);
+    setState(
+      () => _displayedResult = saved.drawnItems.isEmpty
+          ? null
+          : saved.drawnItems.last,
+    );
     ref.read(drawProvider.notifier).restore(session);
     // 復元直後は保存時点と同じなので、変更がなければ終了確認を省略する
-    ref.read(lastSavedSessionSignatureProvider.notifier).state =
-        drawSignature(session);
+    ref.read(lastSavedSessionSignatureProvider.notifier).state = drawSignature(
+      session,
+    );
   }
 
   Future<void> _showResumeSheet(AppLocalizations l10n) async {
@@ -215,8 +268,7 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
       context: context,
       builder: (sheetCtx) => Consumer(
         builder: (context, ref, _) {
-          final sessions =
-              ref.watch(savedSessionsProvider).valueOrNull ?? [];
+          final sessions = ref.watch(savedSessionsProvider).valueOrNull ?? [];
           return SafeArea(
             child: ListView(
               shrinkWrap: true,
@@ -236,8 +288,13 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
                 for (final s in sessions)
                   ListTile(
                     title: Text(s.name),
-                    subtitle: Text(l10n.drawResumeSubtitle(
-                        s.listName, s.drawnItems.length, s.remaining.length)),
+                    subtitle: Text(
+                      l10n.drawResumeSubtitle(
+                        s.listName,
+                        s.drawnItems.length,
+                        s.remaining.length,
+                      ),
+                    ),
                     onTap: () {
                       Navigator.pop(sheetCtx);
                       _resume(s);
@@ -260,6 +317,7 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
   Widget _buildBody(
     AsyncValue<List<BingoList>> listsAsync,
     DrawSession? session,
+    bool entitled,
     AppLocalizations l10n,
   ) {
     return listsAsync.when(
@@ -269,7 +327,7 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
         _selectedList ??= lists.isNotEmpty ? lists.first : null;
 
         if (session == null) {
-          return _buildSetup(lists, l10n);
+          return _buildSetup(lists, entitled, l10n);
         }
         return _buildDraw(
           _displayedResult,
@@ -281,12 +339,18 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
     );
   }
 
-  Widget _buildSetup(List<BingoList> lists, AppLocalizations l10n) {
-    final currentSkin = ref.watch(skinProvider);
-    final savedCount = ref.watch(savedSessionsProvider).valueOrNull?.length ?? 0;
+  Widget _buildSetup(
+    List<BingoList> lists,
+    bool entitled,
+    AppLocalizations l10n,
+  ) {
+    final currentSkin = ref.watch(effectiveSkinProvider);
+    final savedCount =
+        ref.watch(savedSessionsProvider).valueOrNull?.length ?? 0;
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
+    // 小さい画面でも収まるよう、開始ボタン以外はスクロールできるようにする
+    final settings = SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -314,11 +378,14 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
           Row(
             children: LotterySkin.values.map((skin) {
               final selected = currentSkin == skin;
+              final locked = skin.isPremium && !entitled;
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: GestureDetector(
-                    onTap: () => ref.read(skinProvider.notifier).setSkin(skin),
+                    onTap: () => locked
+                        ? _previewSkin(skin)
+                        : ref.read(skinProvider.notifier).setSkin(skin),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.all(10),
@@ -336,16 +403,10 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
                       ),
                       child: Column(
                         children: [
-                          SvgPicture.asset(
-                            skin.assetPath,
-                            width: 64,
-                            height: 64,
-                          ),
+                          _withLock(_skinThumbnail(skin), locked),
                           const SizedBox(height: 6),
                           Text(
-                            skin == LotterySkin.wooden
-                                ? l10n.drawSkinWooden
-                                : l10n.drawSkinCasino,
+                            _skinLabel(skin, l10n),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: selected
@@ -365,24 +426,65 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
             }).toList(),
           ),
 
-          if (savedCount > 0) ...[
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.bookmark_outline),
-              label: Text(l10n.drawResumeButton(savedCount)),
-              onPressed: () => _showResumeSheet(l10n),
+          if (!entitled) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.drawSkinPreviewHint,
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
             ),
           ],
 
-          const Spacer(),
-          FilledButton.icon(
+          if (savedCount > 0) ...[
+            const SizedBox(height: 24),
+            OutlinedButton.icon(
+              icon: Icon(entitled ? Icons.bookmark_outline : Icons.lock),
+              label: Text(l10n.drawResumeButton(savedCount)),
+              onPressed: () =>
+                  entitled ? _showResumeSheet(l10n) : _openPaywall(),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: settings),
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: FilledButton.icon(
             icon: const Icon(Icons.play_arrow),
             label: Text(l10n.drawStart),
             onPressed: _selectedList != null ? _start : null,
           ),
-        ],
-      ),
+        ),
+      ],
     );
+  }
+
+  Widget _skinThumbnail(LotterySkin skin) {
+    final asset = skin.assetPath;
+    if (asset != null) {
+      return SvgPicture.asset(asset, width: 64, height: 64);
+    }
+    return const SizedBox(
+      width: 64,
+      height: 64,
+      child: Icon(Icons.style_outlined, size: 44, color: WaColors.cream),
+    );
+  }
+
+  String _skinLabel(LotterySkin skin, AppLocalizations l10n) {
+    switch (skin) {
+      case LotterySkin.simple:
+        return l10n.drawSkinSimple;
+      case LotterySkin.wooden:
+        return l10n.drawSkinWooden;
+      case LotterySkin.casino:
+        return l10n.drawSkinCasino;
+    }
   }
 
   Widget _buildDraw(
@@ -401,36 +503,50 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
           ),
         ),
         Expanded(
-          child: Center(
-            child: displayedResult == null
-                ? Text(
-                    l10n.drawHint,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.drawResult,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.6),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              if (_spinning) _skipSpin = true;
+            },
+            child: Center(
+              child: displayedResult == null
+                  ? Text(
+                      l10n.drawHint,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.drawResult,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.6),
+                              ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        displayedResult,
-                        key: ValueKey(displayedResult),
-                        style: Theme.of(context).textTheme.displayLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                        textAlign: TextAlign.center,
-                      ).animate().fadeIn(duration: 400.ms),
-                    ],
-                  ),
+                        const SizedBox(height: 8),
+                        _spinning
+                            ? _resultText(displayedResult, dimmed: true)
+                            : _resultText(
+                                displayedResult,
+                              ).animate().fadeIn(duration: 400.ms),
+                        // 文字の位置がずれないよう、ヒントの場所は常に確保しておく
+                        const SizedBox(height: 16),
+                        Visibility(
+                          visible: _spinning,
+                          maintainSize: true,
+                          maintainAnimation: true,
+                          maintainState: true,
+                          child: Text(
+                            l10n.drawSkip,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
         Padding(
@@ -457,74 +573,35 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
     );
   }
 
-  Widget _buildLockedScreen(BuildContext context, AppLocalizations l10n) {
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.drawTitle)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: WaColors.navyCard,
-                  border: Border.all(
-                    color: WaColors.gold.withValues(alpha: 0.4),
-                    width: 1.5,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.lock_outline,
-                  size: 44,
-                  color: WaColors.gold,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                l10n.drawLocked,
-                style: const TextStyle(
-                  color: WaColors.gold,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.drawLockedSub,
-                style: const TextStyle(
-                  color: WaColors.creamDim,
-                  fontSize: 14,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              FilledButton.icon(
-                icon: const Icon(Icons.lock_open),
-                label: Text(l10n.drawUnlock),
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      fullscreenDialog: true,
-                      builder: (_) => const PaywallScreen(),
-                    ),
-                  );
-                  if (mounted) {
-                    ref.read(entitlementProvider.notifier).refresh();
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
+  Widget _resultText(String text, {bool dimmed = false}) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Text(
+      text,
+      key: dimmed ? null : ValueKey(text),
+      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: dimmed ? color.withValues(alpha: 0.45) : color,
       ),
+      textAlign: TextAlign.center,
     );
+  }
+
+  /// シンプル演出: 結果の位置で候補を切り替え、だんだん遅くして結果で止める
+  Future<void> _spinInPlace(String result, List<String> candidates) async {
+    final reel = buildReel(candidates, result);
+    _skipSpin = false;
+    for (var i = 0; i < reel.length - 1 && !_skipSpin; i++) {
+      if (!mounted) return;
+      setState(() {
+        _spinning = true;
+        _displayedResult = reel[i];
+      });
+      final t = i / (reel.length - 1);
+      await Future<void>.delayed(
+        Duration(milliseconds: (40 + 180 * t * t).round()),
+      );
+    }
+    if (mounted) setState(() => _spinning = false);
   }
 
   void _start() {
@@ -543,16 +620,27 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
     ref.read(drawProvider.notifier).drawNext();
     final drawnItem = ref.read(drawProvider)?.lastDrawn;
     if (drawnItem != null && mounted) {
-      await _showLotteryAnimation(drawnItem);
+      final session = ref.read(drawProvider)!;
+      final skin = ref.read(effectiveSkinProvider);
+      if (skin == LotterySkin.simple) {
+        await _spinInPlace(drawnItem, [
+          ...session.drawnItems,
+          ...session.remaining,
+        ]);
+      } else {
+        await _showLotteryAnimation(drawnItem, skin: skin);
+      }
       // アニメーション終了後にのみ結果を画面に反映
       if (mounted) setState(() => _displayedResult = drawnItem);
     }
     if (mounted) setState(() => _drawing = false);
   }
 
-  Future<void> _showLotteryAnimation(String item) async {
+  Future<void> _showLotteryAnimation(
+    String item, {
+    required LotterySkin skin,
+  }) async {
     final nav = Navigator.of(context);
-    final skin = ref.read(skinProvider);
     await showGeneralDialog(
       context: context,
       barrierDismissible: false,

@@ -4,12 +4,30 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/lottery_skin.dart';
 
+/// シンプル演出の表示順を作る。同じ候補が連続しないようにし、末尾は [result]。
+List<String> buildReel(
+  List<String> candidates,
+  String result, {
+  int length = 16,
+  Random? random,
+}) {
+  final rng = random ?? Random();
+  final pool = {...candidates, result}.toList();
+  final reel = <String>[result];
+  while (reel.length < length && pool.length > 1) {
+    final next = pool[rng.nextInt(pool.length)];
+    if (next != reel.first) reel.insert(0, next);
+  }
+  return reel;
+}
+
+/// ドラム演出（有料スキン）。シンプルは抽選画面の中で文字を切り替える。
 class LotteryAnimationWidget extends StatefulWidget {
   const LotteryAnimationWidget({
     super.key,
     required this.item,
     required this.onComplete,
-    this.skin = LotterySkin.wooden,
+    required this.skin,
   });
 
   final String item;
@@ -25,10 +43,10 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
   late final AnimationController _controller;
 
   // フェーズ区切り (0.0〜1.0) 全体2500ms
-  static const _drumAppearEnd = 0.12;  // 0〜300ms  : 落下出現
-  static const _drumSpinEnd   = 0.72;  // 300〜1800ms: 回転
-  static const _ballEjectEnd  = 0.84;  // 1800〜2100ms: ボール射出
-  static const _numberShowEnd = 1.0;   // 2100〜2500ms: 数字表示
+  static const _drumAppearEnd = 0.12; // 0〜300ms  : 落下出現
+  static const _drumSpinEnd = 0.72; // 300〜1800ms: 回転
+  static const _ballEjectEnd = 0.84; // 1800〜2100ms: ボール射出
+  static const _numberShowEnd = 1.0; // 2100〜2500ms: 数字表示
 
   late final Animation<double> _drumOpacity;
   late final Animation<double> _drumSlide;
@@ -64,28 +82,44 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
     _drumRotation = Tween(begin: 0.0, end: -pi * 6).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(_drumAppearEnd, _drumSpinEnd, curve: Curves.easeInOut),
+        curve: const Interval(
+          _drumAppearEnd,
+          _drumSpinEnd,
+          curve: Curves.easeInOut,
+        ),
       ),
     );
 
     _ballProgress = Tween(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(_drumSpinEnd, _ballEjectEnd, curve: Curves.easeOut),
+        curve: const Interval(
+          _drumSpinEnd,
+          _ballEjectEnd,
+          curve: Curves.easeOut,
+        ),
       ),
     );
 
     _numberOpacity = Tween(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(_ballEjectEnd, _numberShowEnd, curve: Curves.easeOut),
+        curve: const Interval(
+          _ballEjectEnd,
+          _numberShowEnd,
+          curve: Curves.easeOut,
+        ),
       ),
     );
 
     _numberScale = Tween(begin: 0.3, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(_ballEjectEnd, _numberShowEnd, curve: Curves.elasticOut),
+        curve: const Interval(
+          _ballEjectEnd,
+          _numberShowEnd,
+          curve: Curves.elasticOut,
+        ),
       ),
     );
 
@@ -114,6 +148,23 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
     widget.onComplete();
   }
 
+  Widget _buildSkipHint() {
+    return Positioned(
+      bottom: 52,
+      left: 0,
+      right: 0,
+      child: Text(
+        AppLocalizations.of(context).drawSkip,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white54,
+          fontSize: 14,
+          letterSpacing: 1.0,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -128,8 +179,8 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
     // ボール射出：ドラムの右下（4〜5時方向）から右下へ飛び出す
     final ballOriginX = drumCenterX + drumSize * 0.32;
     final ballOriginY = drumCenterY + drumSize * 0.32;
-    final ballEndX    = ballOriginX + screenSize.width * 0.11;
-    final ballEndY    = ballOriginY + screenSize.height * 0.07;
+    final ballEndX = ballOriginX + screenSize.width * 0.11;
+    final ballEndY = ballOriginY + screenSize.height * 0.07;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -139,10 +190,13 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
-            final currentDrumY = drumCenterY + _drumSlide.value * drumSize * 0.6;
+            final currentDrumY =
+                drumCenterY + _drumSlide.value * drumSize * 0.6;
 
-            final ballX = ballOriginX + (ballEndX - ballOriginX) * _ballProgress.value;
-            final ballY = ballOriginY + (ballEndY - ballOriginY) * _ballProgress.value;
+            final ballX =
+                ballOriginX + (ballEndX - ballOriginX) * _ballProgress.value;
+            final ballY =
+                ballOriginY + (ballEndY - ballOriginY) * _ballProgress.value;
             final ballVisible = _ballProgress.value > 0.0;
 
             return Stack(
@@ -150,13 +204,13 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
                 // ─── ドラムホイール（落下＋回転、ハンドル含む） ───
                 Positioned(
                   left: drumCenterX - drumSize / 2,
-                  top:  currentDrumY - drumSize / 2,
+                  top: currentDrumY - drumSize / 2,
                   child: Opacity(
                     opacity: _drumOpacity.value,
                     child: Transform.rotate(
                       angle: _drumRotation.value,
                       child: SvgPicture.asset(
-                        widget.skin.assetPath,
+                        widget.skin.assetPath!,
                         width: drumSize,
                         height: drumSize,
                       ),
@@ -168,7 +222,7 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
                 if (ballVisible)
                   Positioned(
                     left: ballX - 22,
-                    top:  ballY - 22,
+                    top: ballY - 22,
                     child: Opacity(
                       opacity: _ballProgress.value.clamp(0.0, 1.0),
                       child: Container(
@@ -182,7 +236,9 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: widget.skin.ballGlow.withValues(alpha: 0.6),
+                              color: widget.skin.ballGlow.withValues(
+                                alpha: 0.6,
+                              ),
                               blurRadius: 14,
                               spreadRadius: 2,
                             ),
@@ -206,7 +262,9 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
                               maxWidth: screenSize.width * 0.82,
                             ),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 36, vertical: 22),
+                              horizontal: 36,
+                              vertical: 22,
+                            ),
                             decoration: BoxDecoration(
                               color: widget.skin.cardColor,
                               borderRadius: BorderRadius.circular(28),
@@ -218,7 +276,9 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
                                   : null,
                               boxShadow: [
                                 BoxShadow(
-                                  color: widget.skin.cardGlow.withValues(alpha: 0.5),
+                                  color: widget.skin.cardGlow.withValues(
+                                    alpha: 0.5,
+                                  ),
                                   blurRadius: 30,
                                   spreadRadius: 6,
                                 ),
@@ -241,21 +301,7 @@ class _LotteryAnimationWidgetState extends State<LotteryAnimationWidget>
                   ),
 
                 // ─── スキップヒント ───
-                if (_numberOpacity.value < 0.5)
-                  Positioned(
-                    bottom: 52,
-                    left: 0,
-                    right: 0,
-                    child: Text(
-                      AppLocalizations.of(context).drawSkip,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 14,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ),
+                if (_numberOpacity.value < 0.5) _buildSkipHint(),
               ],
             );
           },
