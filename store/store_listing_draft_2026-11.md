@@ -166,13 +166,17 @@ bingo,card maker,custom,party,game,generator,original,topic,wedding,office,famil
 | タイプ | 非消耗型 |
 | 参照名 | Custom Bingo Premium |
 | 製品ID | `custom_bingo_pro_lifetime` |
-| 価格 | ¥480 前後（**未確定**。価格帯の一覧を見て決める） |
+| 価格 | ¥400（2026-12-03 に登録済み。ステータス Ready to Submit） |
 | 表示名 ja | `プレミアム版` |
 | 説明 ja（45字以内） | `抽選演出の追加、抽選の保存、広告非表示。` |
 | 表示名 en | `Premium` |
 | 説明 en（45字以内） | `Extra draw styles, save draws, no ads.` |
 
 RevenueCat: 商品を追加して Entitlement `custom_bingo_host_mode` に紐付け、現在の Offering の **Lifetime** パッケージに設定する（アプリは Lifetime だけを販売する）。以前の月額商品は Offering から外す。
+→ 2026-12-03 設定済み: 新しい Offering `default`（`$rc_lifetime` → `custom_bingo_pro_lifetime`）を Current にした。旧 `$rc_monthly` は使っていない。サンドボックスで購入できることを実機で確認済み。
+
+※ 表示名・説明は App Store Connect に入力した内容が正。上の表は下書き時点の案。
+※ 最初の課金アイテムは、新バージョンのページの「アプリ内課金とサブスクリプション」で選んでアプリと一緒に審査へ出す。
 
 ### App Review に関する情報（審査メモ）
 
