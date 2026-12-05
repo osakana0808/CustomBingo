@@ -5,7 +5,8 @@ qlmanageが非正方形SVGを扱えないため、正方形でレンダリング
 
 使い方:
   python3 make_promo_screenshots.py            # Google Play 用（1080x1920）
-  python3 make_promo_screenshots.py ios        # App Store 6.9インチ用（1290x2796）
+  python3 make_promo_screenshots.py ios        # App Store 6.9インチ用（1290x2796）日英 → promo_ios/{ja,en}
+                                               # ＋中型（1179x2556・必須枠）→ promo_ios_6.1/{ja,en}
 """
 import base64
 import subprocess
@@ -43,12 +44,26 @@ PLAY = Layout(w=1080, h=1920, shot_w=646, shot_h=1450,
               text_top=150, line_gap=24, accent_gap=40, shot_gap=40,
               radius=40, stroke=5, accent_w=340, accent_h=6, dot_r=6)
 
-# App Store 6.9インチ（1290x2796）— 元スクショは 1320x2868
+# App Store 6.9インチ（1290x2796）— 元スクショは実機 1179x2556（縦横比はほぼ同じ）
 IOS = Layout(w=1290, h=2796, shot_w=900, shot_h=1955,
              font_1=96, font_2=90, font_2_long=80,
              text_top=200, line_gap=30, accent_gap=54, shot_gap=60,
              radius=56, stroke=7, accent_w=420, accent_h=8, dot_r=8)
 
+
+# App Store「Dynamic Island 搭載 iPhone（中型ディスプレイ）」（1179x2556）
+# 2026-12 時点の App Store Connect ではこれが必須枠。6.9インチ版の各値を 1179/1290 倍したもの
+def _scaled(lo, w, h):
+    k = w / lo.w
+    r = lambda v: int(round(v * k))
+    return Layout(w=w, h=h, shot_w=r(lo.shot_w), shot_h=r(lo.shot_h),
+                  font_1=r(lo.font_1), font_2=r(lo.font_2), font_2_long=r(lo.font_2_long),
+                  text_top=r(lo.text_top), line_gap=r(lo.line_gap), accent_gap=r(lo.accent_gap),
+                  shot_gap=r(lo.shot_gap), radius=r(lo.radius), stroke=r(lo.stroke),
+                  accent_w=r(lo.accent_w), accent_h=r(lo.accent_h), dot_r=r(lo.dot_r))
+
+
+IOS_MID = _scaled(IOS, 1179, 2556)
 
 # (元ファイル, 出力名, キャプション行リスト)
 PLAY_JOBS = [
@@ -64,14 +79,30 @@ PLAY_JOBS = [
      ["ワンタップで", "カンタン抽選"]),
 ]
 
-IOS_JOBS = [
-    ("ios_raw/ios_01_list.png", "promo_01_lists.png",
-     ["数字だけじゃない", "好きなお題で、みんなでビンゴ。"]),
-    ("ios_raw/ios_02_card.png", "promo_02_card.png",
-     ["ワンタップで", "カードを自動生成"]),
-    ("ios_raw/ios_03_draw.png", "promo_03_draw.png",
-     ["作ったリストで", "そのまま抽選"]),
-]
+# 行頭が "*" の行はゴールドで描く（プレミアム機能の明記用）
+# キャプションは句読点なしで統一する（括弧は可）
+IOS_CAPTIONS = {
+    "ja": [
+        ["好きなお題で", "みんなでビンゴ"],
+        ["お題リストを", "自由に作成"],
+        ["作ったリストで", "カードを自動生成"],
+        ["作ったリストで", "そのまま抽選"],
+        ["抽選を盛り上げるアニメーション", "*（プレミアム専用機能）"],
+    ],
+    "en": [
+        ["Bingo with any topic", "fun for everyone"],
+        ["Create topic lists", "your own way"],
+        ["Turn your lists into", "bingo cards instantly"],
+        ["Draw straight", "from your lists"],
+        ["Exciting draw animations", "*(Premium feature)"],
+    ],
+}
+IOS_NAMES = ["01_list", "02_edit", "03_card", "04_draw", "05_drum"]
+
+
+def ios_jobs(lang):
+    return [(f"ios_raw/{lang}_{n}.png", f"{lang}/promo_{n}.png", lines)
+            for n, lines in zip(IOS_NAMES, IOS_CAPTIONS[lang])]
 
 
 def build_svg(src, lines, lo):
@@ -84,13 +115,18 @@ def build_svg(src, lines, lo):
         size = lo.font_1
     else:
         size = lo.font_2 if max(len(s) for s in lines) <= 12 else lo.font_2_long
+    # 長い行がはみ出さないよう、推定幅（全角=1em・半角=0.6em）で縮める
+    max_w = lo.w * 0.9
+    em = max(sum(1.0 if ord(ch) > 0x2000 else 0.6 for ch in l.lstrip("*")) for l in lines)
+    size = int(min(size, max_w / em))
 
     text_elems = []
     for i, line in enumerate(lines):
         y = lo.text_top + (i + 1) * (size + lo.line_gap)
+        color = "#D4AF37" if line.startswith("*") else "#F5F0E8"
         text_elems.append(
             f'<text x="{cx}" y="{y}" font-family="{FONT}" font-size="{size}" '
-            f'font-weight="800" fill="#F5F0E8" text-anchor="middle">{line}</text>'
+            f'font-weight="800" fill="{color}" text-anchor="middle">{line.lstrip("*")}</text>'
         )
 
     base = lo.font_2 if n > 1 else lo.font_1
@@ -128,7 +164,8 @@ def render(jobs, lo, out_dir):
     out_dir.mkdir(exist_ok=True)
     for src_name, out_name, lines in jobs:
         src = STORE / src_name
-        svg_path = Path("/tmp") / (out_name.replace(".png", f"_{lo.w}.svg"))
+        (out_dir / out_name).parent.mkdir(parents=True, exist_ok=True)
+        svg_path = Path("/tmp") / (out_name.replace("/", "_").replace(".png", f"_{lo.w}.svg"))
         svg_path.write_text(build_svg(src, lines, lo))
         subprocess.run(["qlmanage", "-t", "-s", str(lo.canvas), "-o", "/tmp", str(svg_path)],
                        check=True, capture_output=True)
@@ -143,6 +180,8 @@ def render(jobs, lo, out_dir):
 if __name__ == "__main__":
     platform = sys.argv[1] if len(sys.argv) > 1 else "play"
     if platform == "ios":
-        render(IOS_JOBS, IOS, STORE / "promo_ios")
+        for lang in IOS_CAPTIONS:
+            render(ios_jobs(lang), IOS, STORE / "promo_ios")          # 6.9インチ（1290x2796）
+            render(ios_jobs(lang), IOS_MID, STORE / "promo_ios_6.1")  # 中型（1179x2556）・必須枠
     else:
         render(PLAY_JOBS, PLAY, STORE / "promo")
